@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ajouter un contact Brevo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .logo-dot {
+      width: 32px;
+      height: 32px;
+      background: #0B996E;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    label .required {
+      color: #ef4444;
+      margin-left: 2px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #1a1a2e;
+      background: #fafafa;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #0B996E;
+      box-shadow: 0 0 0 3px rgba(11, 153, 110, 0.12);
+      background: #fff;
+    }
+
+    input::placeholder {
+      color: #b0b7c3;
+    }
+
+    .lists-section {
+      margin-bottom: 20px;
+    }
+
+    .lists-container {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fafafa;
+      padding: 10px 14px;
+      max-height: 140px;
+      overflow-y: auto;
+      min-height: 44px;
+      position: relative;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .list-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: none;
+      accent-color: #0B996E;
+    }
+
+    .list-item label {
+      margin: 0;
+      cursor: pointer;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .lists-loading {
+      font-size: 13px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .lists-error {
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: #0B996E;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    .btn:hover:not(:disabled) { background: #097a58; }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-loader {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      display: flex;
+    }
+
+    .toast.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      display: flex;
+    }
+
+    .toast-icon { font-size: 18px; flex-shrink: 0; }
+
+    .divider { height: 1px; background: #f3f4f6; margin: 20px 0; }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+
+    .optional { font-weight: 400; color: #b0b7c3; font-size: 11px; }
+
+    /* Emailing multi-select */
+    .multiselect { position: relative; margin-bottom: 16px; }
+
+    .multiselect-trigger {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #1a1a2e;
+      background: #fafafa;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+    }
+
+    .multiselect-trigger.placeholder { color: #b0b7c3; }
+
+    .multiselect-trigger::after {
+      content: "▾";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 12px;
+    }
+
+    .multiselect-trigger:focus,
+    .multiselect.open .multiselect-trigger {
+      border-color: #0B996E;
+      box-shadow: 0 0 0 3px rgba(11, 153, 110, 0.12);
+      background: #fff;
+      outline: none;
+    }
+
+    .multiselect-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: #fff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .multiselect.open .multiselect-dropdown { display: block; }
+
+    .ms-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #374151;
+      transition: background 0.15s;
+    }
+
+    .ms-option:hover { background: #f0fdf8; }
+
+    .ms-option input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      padding: 0;
+      border: none;
+      accent-color: #0B996E;
+      flex-shrink: 0;
+    }
+
+    .ms-option label { margin: 0; cursor: pointer; }
+    .ms-divider { height: 1px; background: #f3f4f6; }
+
+    .ms-custom {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+
+    .ms-custom input[type="text"] {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fafafa;
+    }
+
+    .ms-custom input[type="text"]:focus {
+      border-color: #0B996E;
+      box-shadow: 0 0 0 2px rgba(11,153,110,0.1);
+      background: #fff;
+    }
+
+    .ms-add-btn {
+      padding: 7px 12px;
+      background: #0B996E;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ms-add-btn:hover { background: #097a58; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-dot">B</div>
+      <span class="logo-text">Brevo — Nouveau contact</span>
+    </div>
+
+    <h1>Ajouter un contact</h1>
+    <p class="subtitle">Le contact sera immédiatement ajouté à votre compte Brevo.</p>
+
+    <form id="contactForm">
+
+      <p class="section-title">Informations principales</p>
+
+      <div class="form-group">
+        <label for="email">Email <span class="required">*</span></label>
+        <input type="email" id="email" placeholder="jean@exemple.fr" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firstname">Prénom</label>
+          <input type="text" id="firstname" placeholder="Jean" />
+        </div>
+        <div class="form-group">
+          <label for="lastname">Nom</label>
+          <input type="text" id="lastname" placeholder="Dupont" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Mobile (SMS) <span class="optional">— optionnel</span></label>
+          <input type="tel" id="phone" placeholder="+33 6 12 34 56 78" />
+        </div>
+        <div class="form-group">
+          <label for="landline">Téléphone fixe <span class="optional">— optionnel</span></label>
+          <input type="tel" id="landline" placeholder="+33 1 23 45 67 89" />
+        </div>
+      </div>
+
+      <div class="multiselect" id="emailingMultiselect">
+        <label style="display:block;font-size:13px;font-weight:500;color:#374151;margin-bottom:6px;">Emailing</label>
+        <button type="button" class="multiselect-trigger placeholder" id="emailingTrigger" onclick="toggleMultiselect()">
+          Sélectionner…
+        </button>
+        <div class="multiselect-dropdown" id="emailingDropdown">
+          <div class="ms-option"><input type="checkbox" id="em1" value="Pronatlas" onchange="updateEmailing()"><label for="em1">Pronatlas</label></div>
+          <div class="ms-option"><input type="checkbox" id="em2" value="Prospect FR" onchange="updateEmailing()"><label for="em2">Prospect FR</label></div>
+          <div class="ms-option"><input type="checkbox" id="em3" value="Client Brava" onchange="updateEmailing()"><label for="em3">Client Brava</label></div>
+          <div class="ms-option"><input type="checkbox" id="em4" value="Prospect CSE" onchange="updateEmailing()"><label for="em4">Prospect CSE</label></div>
+          <div class="ms-option"><input type="checkbox" id="em5" value="Client CDM 26" onchange="updateEmailing()"><label for="em5">Client CDM 26</label></div>
+          <div class="ms-divider"></div>
+          <div class="ms-custom">
+            <input type="text" id="emailingCustom" placeholder="Autre valeur…" />
+            <button type="button" class="ms-add-btn" onclick="addCustomEmailing()">+ Ajouter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="section-title">Listes de contacts</p>
+
+      <div class="lists-section">
+        <div class="lists-container" id="listsContainer">
+          <div class="lists-loading">Chargement des listes…</div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        Ajouter le contact
+      </button>
+
+      <div class="toast" id="toast">
+        <span class="toast-icon" id="toastIcon"></span>
+        <span id="toastMsg"></span>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    // Pas de clé API ici — tout passe par /api/* côté serveur
+    const attrFirstname = "PRENOM";
+    const attrLastname  = "NOM";
+
+    // --- Chargement des listes ---
+    async function loadLists() {
+      const container = document.getElementById("listsContainer");
+      try {
+        const res = await fetch("/api/lists");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Erreur API");
+
+        const lists = data.lists || [];
+        if (lists.length === 0) {
+          container.innerHTML = `<div class="lists-error">Aucune liste trouvée dans votre compte.</div>`;
+          return;
+        }
+
+        container.innerHTML = lists.map(l => `
+          <div class="list-item">
+            <input type="checkbox" id="list_${l.id}" value="${l.id}" checked />
+            <label for="list_${l.id}">${escHtml(l.name)} <span style="color:#9ca3af;font-size:11px;">#${l.id}</span></label>
+          </div>
+        `).join("");
+      } catch (e) {
+        container.innerHTML = `<div class="lists-error">Impossible de charger les listes (${e.message}).</div>`;
+      }
+    }
+
+    function escHtml(str) {
+      return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    // --- Soumission du formulaire ---
+    document.getElementById("contactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn   = document.getElementById("submitBtn");
+      const toast = document.getElementById("toast");
+      toast.className = "toast";
+
+      const email     = document.getElementById("email").value.trim();
+      const firstname = document.getElementById("firstname").value.trim();
+      const lastname  = document.getElementById("lastname").value.trim();
+      const phone     = document.getElementById("phone").value.trim();
+      const landline  = document.getElementById("landline").value.trim();
+      const emailing  = getEmailingValue();
+
+      const checkedLists = [...document.querySelectorAll('#listsContainer input[type="checkbox"]:checked')]
+        .map(cb => parseInt(cb.value));
+
+      const body = { email, attributes: {}, updateEnabled: true };
+      if (firstname) body.attributes[attrFirstname]   = firstname;
+      if (lastname)  body.attributes[attrLastname]    = lastname;
+      if (phone)     body.attributes.SMS              = phone;
+      if (landline)  body.attributes.LANDLINE_NUMBER  = landline;
+      if (emailing)  body.attributes.EMAILING         = emailing;
+      if (checkedLists.length) body.listIds = checkedLists;
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="btn-loader"></span> Ajout en cours…`;
+
+      try {
+        const res  = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok || res.status === 201) {
+          showToast("success", "✅", `Contact <strong>${email}</strong> ajouté avec succès !`);
+          document.getElementById("contactForm").reset();
+          document.querySelectorAll('#emailingDropdown input[type="checkbox"]').forEach(cb => cb.checked = false);
+          updateEmailing();
+          document.querySelectorAll('#listsContainer input[type="checkbox"]').forEach(cb => cb.checked = true);
+        } else if (res.status === 400 && data.code === "duplicate_parameter") {
+          showToast("success", "ℹ️", `Ce contact existe déjà dans Brevo. Les infos ont été mises à jour.`);
+        } else {
+          throw new Error(data.message || `Erreur ${res.status}`);
+        }
+      } catch (err) {
+        showToast("error", "❌", `Erreur : ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Ajouter le contact";
+      }
+    });
+
+    function showToast(type, icon, msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastIcon").textContent = icon;
+      document.getElementById("toastMsg").innerHTML = msg;
+      toast.className = `toast ${type}`;
+      setTimeout(() => { toast.className = "toast"; }, 6000);
+    }
+
+    // --- Emailing multiselect ---
+    function toggleMultiselect() {
+      document.getElementById("emailingMultiselect").classList.toggle("open");
+    }
+
+    document.addEventListener("click", function(e) {
+      const ms = document.getElementById("emailingMultiselect");
+      if (!ms.contains(e.target)) ms.classList.remove("open");
+    });
+
+    function getEmailingValue() {
+      return [...document.querySelectorAll('#emailingDropdown input[type="checkbox"]:checked')]
+        .map(cb => cb.value).join(", ");
+    }
+
+    function updateEmailing() {
+      const val     = getEmailingValue();
+      const trigger = document.getElementById("emailingTrigger");
+      if (val) {
+        trigger.textContent = val;
+        trigger.classList.remove("placeholder");
+      } else {
+        trigger.textContent = "Sélectionner…";
+        trigger.classList.add("placeholder");
+      }
+    }
+
+    function addCustomEmailing() {
+      const input = document.getElementById("emailingCustom");
+      const val   = input.value.trim();
+      if (!val) return;
+
+      const existing = [...document.querySelectorAll('#emailingDropdown input[type="checkbox"]')]
+        .find(cb => cb.value.toLowerCase() === val.toLowerCase());
+      if (existing) {
+        existing.checked = true;
+        input.value = "";
+        updateEmailing();
+        return;
+      }
+
+      const divider = document.querySelector(".ms-divider");
+      const id  = "em_custom_" + Date.now();
+      const div = document.createElement("div");
+      div.className = "ms-option";
+      div.innerHTML = `<input type="checkbox" id="${id}" value="${val}" checked onchange="updateEmailing()"><label for="${id}">${val}</label>`;
+      divider.parentNode.insertBefore(div, divider);
+      input.value = "";
+      updateEmailing();
+    }
+
+    document.getElementById("emailingCustom").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); addCustomEmailing(); }
+    });
+
+    loadLists();
+  </script>
+</body>
+</html>
